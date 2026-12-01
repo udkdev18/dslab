@@ -1,0 +1,12 @@
+#p5
+%pip install statsmodels
+import pandas as pd
+from sklearn.datasets import load_diabetes
+from sklearn.linear_model import LinearRegression
+from statsmodels.stats.outliers_influence import variance_inflation_factor as vif
+X, y = load_diabetes(return_X_y=True, as_frame=True)
+print(pd.Series([vif(X.values, i) for i in range(X.shape[1])], X.columns))
+X2 = X.drop(columns=['s1', 's2'])          # highest VIF
+print(pd.Series([vif(X2.values, i) for i in range(X2.shape[1])], X2.columns))
+print('Before:', LinearRegression().fit(X, y).score(X, y))
+print('After :', LinearRegression().fit(X2, y).score(X2, y))
