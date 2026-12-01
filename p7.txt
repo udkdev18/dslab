@@ -1,0 +1,16 @@
+#p7
+import numpy as np, matplotlib.pyplot as plt
+from scipy.stats import zscore
+from sklearn.datasets import load_wine
+from sklearn.ensemble import IsolationForest
+df = load_wine(as_frame=True).data[['alcohol', 'magnesium']]
+z = (np.abs(zscore(df)) > 3).any(axis=1)
+print('Z-score anomalies:', z.sum())
+df.boxplot(); plt.show()
+q1, q3 = df.quantile(0.25), df.quantile(0.75)
+iqr = q3 - q1
+out = ((df < q1 - 1.5*iqr) | (df > q3 + 1.5*iqr)).any(axis=1)
+print('IQR anomalies:', out.sum())
+print(df.describe(), df[~out].describe())
+iso = IsolationForest(contamination=0.05).fit_predict(df)
+plt.scatter(df.alcohol, df.magnesium, c=iso); plt.show()
