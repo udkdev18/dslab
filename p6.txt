@@ -1,0 +1,16 @@
+#p6
+import pandas as pd, matplotlib.pyplot as plt
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier
+from imblearn.over_sampling import RandomOverSampler, SMOTE
+from imblearn.under_sampling import RandomUnderSampler
+X, y = load_breast_cancer(return_X_y=True)
+pd.Series(y).value_counts().plot.bar(); plt.show()
+Xtr, Xte, ytr, yte = train_test_split(X, y, random_state=0)
+for name, s in [('Over', RandomOverSampler()), ('Under', RandomUnderSampler()), ('SMOTE', SMOTE())]:
+    Xr, yr = s.fit_resample(Xtr, ytr)
+    pd.Series(yr).value_counts().plot.bar(title=name); plt.show()
+print('Original:', DecisionTreeClassifier().fit(Xtr, ytr).score(Xte, yte))
+Xs, ys = SMOTE().fit_resample(Xtr, ytr)
+print('SMOTE   :', DecisionTreeClassifier().fit(Xs, ys).score(Xte, yte))
