@@ -1,0 +1,18 @@
+#p1
+import numpy as np, pandas as pd, matplotlib.pyplot as plt
+from sklearn.datasets import load_diabetes
+from sklearn.impute import KNNImputer
+df = load_diabetes(as_frame=True, scaled=False).data[['age', 'bmi', 'bp']]
+df = df.mask(np.random.rand(*df.shape) < 0.1)      # make some values missing
+print(df.isna().sum())
+print(df.fillna(df.mean()).head())                  # mean
+print(df.fillna(df.median()).head())                # median
+print(df.fillna(df.mode().iloc[0]).head())          # mode
+df = pd.DataFrame(KNNImputer().fit_transform(df), columns=df.columns)
+print(df.head())                                    # KNN
+df.boxplot(); plt.show()
+plt.scatter(df.bmi, df.bp); plt.show()
+q1, q3 = df.quantile(0.25), df.quantile(0.75)
+iqr = q3 - q1
+clean = df[~((df < q1 - 1.5*iqr) | (df > q3 + 1.5*iqr)).any(axis=1)]
+print(clean.describe())
