@@ -1,0 +1,11 @@
+#p3
+import seaborn as sns, pandas as pd
+from sklearn.linear_model import LogisticRegression
+df = sns.load_dataset('titanic')[['sex', 'class', 'embark_town', 'survived']].dropna()
+X, y = df.drop(columns='survived'), df.survived
+onehot = pd.get_dummies(X)
+label = X.apply(lambda c: c.astype('category').cat.codes)
+target = X.apply(lambda c: c.map(df.groupby(c.name, observed=True).survived.mean()).astype(float))
+for name, d in [('One-hot', onehot), ('Label', label), ('Target', target)]:
+ print(name, '\n', d.head())
+ print('Memory:', d.memory_usage().sum(), ' Accuracy:', LogisticRegression().fit(d, y).score(d, y))
