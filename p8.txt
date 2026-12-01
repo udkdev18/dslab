@@ -1,0 +1,7 @@
+#p8
+import statsmodels.api as sm, matplotlib.pyplot as plt
+from statsmodels.graphics.tsaplots import plot_acf
+y = sm.datasets.co2.load_pandas().data.co2.resample('MS').mean().ffill()
+sm.tsa.seasonal_decompose(y).plot(); plt.show()
+y.plot(); y.rolling(12).mean().plot(); plt.show()
+plot_acf(y, lags=48); plt.show
