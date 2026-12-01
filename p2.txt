@@ -1,0 +1,16 @@
+#p2
+import numpy as np, pandas as pd, matplotlib.pyplot as plt
+from sklearn.datasets import load_diabetes
+from sklearn.preprocessing import MinMaxScaler, StandardScaler, PowerTransformer
+from sklearn.linear_model import LinearRegression
+X, y = load_diabetes(return_X_y=True, as_frame=True, scaled=False)
+print(MinMaxScaler().fit_transform(X)[:5])
+print(StandardScaler().fit_transform(X)[:5])
+log = np.log1p(X)
+power = pd.DataFrame(PowerTransformer().fit_transform(X), columns=X.columns)
+X.s4.hist(); plt.title('Original'); plt.show()
+log.s4.hist(); plt.title('Log'); plt.show()
+power.s4.hist(); plt.title('Power'); plt.show()
+print(X.skew(), log.skew(), power.skew())
+print('Before:', LinearRegression().fit(X, y).score(X, y))
+print('After :', LinearRegression().fit(power, y).score(power, y))
